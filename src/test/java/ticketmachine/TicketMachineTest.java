@@ -33,4 +33,63 @@ class TicketMachineTest {
 		assertEquals(10 + 20, machine.getBalance(), "La balance n'est pas correctement mise à jour");
 	}
 
+	@Test
+	// S3 : on n’imprime pas le ticket si le montant inséré est insuffisant
+	void imprimePasTicketMontantInsuffisant(){
+		machine.insertMoney(PRICE - 1);
+		assertFalse(machine.printTicket(), "Le ticket peut pas être imprimé car solde insuffisant");
+	}
+
+	@Test
+	// S4 : on imprime le ticket si le montant inséré est suffisant
+	void imprimeTicketMontantSuffisant(){
+		machine.insertMoney(PRICE);
+		assertTrue(machine.printTicket(), "Solde suffisant: le ticket s'imprime !");
+	}
+
+	@Test
+	// S5 : Quand on imprime un ticket la balance est décrémentée du prix du ticket
+	void balanceDecrementerPrixTicket(){
+		machine.insertMoney(PRICE + 20);
+		machine.printTicket();
+		assertEquals(20, machine.getBalance(), "La balance doit être décrémentée du prix du ticket");
+	}
+
+	@Test
+	// S6 : le montant collecté est mis à jour quand on imprime un ticket (pas avant)
+	void montantCollecteImpression(){
+		machine.insertMoney(PRICE+10);
+		assertEquals(0, machine.getTotal(), "");
+		machine.printTicket();
+		assertEquals(PRICE, machine.getTotal(), "");
+	}
+
+	@Test
+	// S7: refund() rend correctement la monnaie
+	void rendCorrectementMonnaie() {
+		machine.insertMoney(PRICE + 30);
+		machine.printTicket();
+		assertEquals(30, machine.refund(), "refund() doit rendre la monnaie en trop");
+	}
+
+	@Test
+	// S8: refund() remet la balance à zéro
+	void remetBalanceAZero(){
+		machine.insertMoney(PRICE);
+		machine.refund();
+		assertEquals(0, machine.getBalance(), "Balance à zéro après un remboursement");
+	}
+
+	@Test
+	// S9 : on ne peut pas insérer un montant négatif
+	void impossibiliteMontantNeg(){
+		assertThrows(IllegalArgumentException.class, () -> machine.insertMoney(-10));
+		assertEquals(0, machine.getBalance(), "La balance ne doit pas changer après un montant refusé");
+	}
+
+	@Test
+	// S10 : on ne peut pas créer de machine qui délivre des tickets dont le prix est négatif
+	void impossibiliteImprimeTicketNeg(){
+		assertThrows(IllegalArgumentException.class, () -> new TicketMachine(-1));
+	}
 }
